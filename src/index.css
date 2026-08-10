@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "ZCOOL QingKe HuangYou", "Noto Sans SC", sans-serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  --color-space-950: #05070f;
+  --color-space-900: #0a0e1e;
+  --color-space-800: #121732;
+  --color-solar-300: #ffd98a;
+  --color-solar-400: #f5b544;
+  --color-solar-500: #e89b2e;
+
+  --animate-spin-slow: spin-slow 16s linear infinite;
+  --animate-sun-breathe: sun-breathe 5s ease-in-out infinite;
+  --animate-corona: corona 4.5s ease-out infinite;
+  --animate-rise: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-drift-a: drift-a 46s ease-in-out infinite alternate;
+  --animate-drift-b: drift-b 58s ease-in-out infinite alternate;
+  --animate-blink: blink 2.2s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sun-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.06);
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes corona {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drift-a {
+  from {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5%, 4%, 0) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  from {
+    transform: translate3d(3%, 5%, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(-5%, -4%, 0) scale(0.95);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-space-950);
+    color: #e8ecf8;
+    overflow: hidden;
+  }
+
+  ::selection {
+    background: rgba(245, 181, 68, 0.35);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(245, 181, 68, 0.4);
+  }
+}
+
+/* ── 速度滑杆 ───────────────────────────── */
+.speed-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #f5b544 0%,
+    #f5b544 var(--fill, 33%),
+    rgba(255, 255, 255, 0.14) var(--fill, 33%)
+  );
+  outline: none;
+  cursor: pointer;
+}
+.speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffd98a;
+  border: 2px solid #0a0e1e;
+  box-shadow: 0 0 12px rgba(245, 181, 68, 0.85);
+  transition: transform 0.15s ease;
+}
+.speed-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+.speed-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffd98a;
+  border: 2px solid #0a0e1e;
+  box-shadow: 0 0 12px rgba(245, 181, 68, 0.85);
+}
+
+/* 虚线轨道旋转环 */
+.dashed-orbit {
+  animation: spin-slow 16s linear infinite;
+}
