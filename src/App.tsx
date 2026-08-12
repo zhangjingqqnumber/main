@@ -3,6 +3,7 @@ import Starfield from './components/Starfield'
 import SolarSystem from './components/SolarSystem'
 import InfoPanel, { BodyDetail } from './components/InfoPanel'
 import Controls from './components/Controls'
+import LineChartComponent from './components/LineChart'
 import { PLANETS, SUN, getBodyById } from './data/planets'
 
 export default function App() {
@@ -145,6 +146,13 @@ export default function App() {
         elapsedDays={elapsedDays}
         onReset={handleReset}
       />
+
+      {/* ── 折线图展示区域 ── */}
+      <div className="relative z-20 flex justify-center p-4 bg-space-900/80 backdrop-blur-md">
+        <div className="w-full max-w-4xl">
+          <LineChartComponent />
+        </div>
+      </div>
     </div>
   )
 }
