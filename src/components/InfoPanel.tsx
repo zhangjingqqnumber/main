@@ -7,6 +7,14 @@ import {
   type CelestialBody,
 } from '../data/planets'
 
+
+/** 天体数据类型：太阳或行星的联合类型 */
+type BodyData = CelestialBody | 'sun'
+
+/** 获取天体数据的类型守卫 */
+function isSun(body: BodyData): body is 'sun' {
+  return body === 'sun'
+}
 /* ───────── 档案列表(未选中时) ───────── */
 export function ArchiveList({ onSelect }: { onSelect: (id: string) => void }) {
   return (
@@ -99,29 +107,30 @@ function ListRow({
   )
 }
 
-/* ───────── 详情视图(选中时) ───────── */
+/* ───────── 详情视图 (选中时) ───────── */
 export function BodyDetail({
   body,
   onClose,
 }: {
-  body: CelestialBody | 'sun'
+  body: BodyData
   onClose?: () => void
 }) {
-  const isSun = body === 'sun'
-  const p = isSun ? null : (body as CelestialBody)
-  const surface = isSun ? SUN.surface : p!.surface
-  const glow = isSun ? SUN.glow : p!.glow
+  const isSunBody = isSun(body)
+  const p = isSunBody ? null : body
+  const surface = isSunBody ? SUN.surface : p.surface
+  const glow = isSunBody ? SUN.glow : p.glow
+  // 预览图尺寸 (像素) - 用于档案详情中的天体展示
   const preview = 74
 
   const earthRatio = p ? p.diameterKm / EARTH_DIAMETER : SUN.diameterKm / EARTH_DIAMETER
+  // 根据直径比例计算显示大小，范围限制在 8-104px
   const planetPx = Math.max(8, Math.min(104, 26 * Math.sqrt(p ? earthRatio : 8)))
-
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto">
         {/* 头部 */}
         <div
-          key={isSun ? 'sun' : p!.id}
+          key={isSunBody ? 'sun' : p.id}
           className="relative border-b border-white/8 px-6 pb-6 pt-7 motion-safe:animate-rise"
         >
           {onClose && (
@@ -170,7 +179,7 @@ export function BodyDetail({
                   第 {p.order} 行星
                 </p>
               )}
-              {isSun && (
+              {isSunBody && (
                 <p
                   className="mb-1 inline-block rounded-full border px-2.5 py-0.5 text-[10px] tracking-[0.2em]"
                   style={{ borderColor: 'rgba(245,181,68,0.5)', color: '#ffd98a' }}
@@ -179,10 +188,10 @@ export function BodyDetail({
                 </p>
               )}
               <h2 className="font-display text-4xl leading-tight tracking-wide text-white">
-                {isSun ? SUN.nameZh : p!.nameZh}
+                {isSunBody ? SUN.nameZh : p.nameZh}
               </h2>
               <p className="mt-0.5 text-[11px] uppercase tracking-[0.28em] text-white/40">
-                {isSun ? SUN.nameEn : p!.nameEn}
+                {isSunBody ? SUN.nameEn : p.nameEn}
               </p>
             </div>
           </div>
@@ -190,7 +199,7 @@ export function BodyDetail({
 
         {/* 数据网格 */}
         <div className="grid grid-cols-2 gap-px bg-white/8 motion-safe:animate-rise" style={{ animationDelay: '70ms' }}>
-          {isSun ? (
+          {isSunBody ? (
             <>
               <Stat label="直径" value="139.27 万" unit="公里" />
               <Stat label="表面温度" value="5,505" unit="°C" />
@@ -199,14 +208,14 @@ export function BodyDetail({
             </>
           ) : (
             <>
-              <Stat label="直径" value={fmt(p!.diameterKm, 0)} unit="公里" />
+              <Stat label="直径" value={fmt(p.diameterKm, 0)} unit="公里" />
               <Stat
                 label="与太阳距离"
-                value={fmt(p!.distanceMkm!)}
-                unit={`百万公里 · ${p!.distanceAU} AU`}
+                value={fmt(p.distanceMkm)}
+                unit={`百万公里 · ${p.distanceAU} AU`}
               />
-              <Stat label="公转周期" value={formatPeriod(p!.periodDays!)} unit="" />
-              <Stat label="自转周期" value={p!.rotationText} unit="" />
+              <Stat label="公转周期" value={formatPeriod(p.periodDays)} unit="" />
+              <Stat label="自转周期" value={p.rotationText} unit="" />
             </>
           )}
         </div>
@@ -266,7 +275,7 @@ export function BodyDetail({
             档案备注
           </p>
           <p className="border-l-2 border-solar-400/60 pl-4 text-[13px] leading-relaxed text-white/70">
-            {isSun ? SUN.fact : p!.fact}
+            {isSunBody ? SUN.fact : p.fact}
           </p>
         </div>
       </div>

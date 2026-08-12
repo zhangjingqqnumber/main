@@ -76,31 +76,41 @@ export default function SolarSystem({
     let last = performance.now()
     let lastReport = 0
 
+    // 轨道半径系数 (0.92) - 保留 8% 边距避免行星触边
+    const ORBIT_RADIUS_FACTOR = 0.92
+    // 轨迹淡出系数 (0.055) - 控制尾迹消失速度
+    const TRAIL_FADE_ALPHA = 0.055
+    // 最大时间步长 (0.1 秒) - 防止标签页切换时跳跃过大
+    const MAX_DT = 0.1
+
     const frame = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.1)
+      const dt = Math.min((now - last) / 1000, MAX_DT)
       last = now
       const { w, h } = sizeRef.current
 
       if (w > 0 && h > 0) {
         const cx = w / 2
         const cy = h / 2
-        const R = (Math.min(w, h) / 2) * 0.92
+        const R = (Math.min(w, h) / 2) * ORBIT_RADIUS_FACTOR
 
         if (playingRef.current) {
           const dDays = dt * DAYS_PER_SECOND * speedRef.current
           elapsedRef.current += dDays
           for (let i = 0; i < PLANETS.length; i++) {
-            anglesRef.current[i] += ((Math.PI * 2) / PLANETS[i].periodDays!) * dDays
+            const period = PLANETS[i].periodDays
+            if (period) {
+              anglesRef.current[i] += ((Math.PI * 2) / period) * dDays
+            }
           }
         }
 
-        // 轨迹层
+        // 轨迹层 - 使用半透明填充实现渐隐效果
         const canvas = trailCanvasRef.current
         const ctx = canvas?.getContext('2d')
         if (canvas && ctx) {
           if (playingRef.current) {
             ctx.globalCompositeOperation = 'destination-out'
-            ctx.fillStyle = 'rgba(0,0,0,0.055)'
+            ctx.fillStyle = `rgba(0,0,0,${TRAIL_FADE_ALPHA})`
             ctx.fillRect(0, 0, sizeRef.current.w, sizeRef.current.h)
             ctx.globalCompositeOperation = 'lighter'
           }
